@@ -31,6 +31,10 @@ svg{display:block}
 #ask:focus-within{box-shadow:0 0 0 3px #ff9aa4}
 #ask button{flex:none;width:54px;display:grid;place-items:center;color:#173a9e}
 #ask svg,#tabs svg,#close svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#speak{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:560px;min-height:54px;margin-top:10px;border-radius:14px;background:#f5b92e;color:#12152a;font-weight:700;font-size:18px}
+#speak svg{width:26px}
+#speak:focus-visible{outline-color:#fff}
+.live #speak{background:#c2182f;color:#fff}
 #scope{color:#fff;font-size:15px;margin-top:6px;text-decoration:underline;text-decoration-color:#8fa6f0;text-underline-offset:4px}
 .busy:not(.live) .window{width:min(30vw,116px)}
 .busy:not(.live) .hero{padding-top:10px}

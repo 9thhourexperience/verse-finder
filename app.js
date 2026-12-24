@@ -137,10 +137,10 @@ const Rec = self.SpeechRecognition || self.webkitSpeechRecognition;
 const HOW = 'Tap the search box and use the microphone key on your keyboard instead.';
 let rec = null, stopping = false;
 const say = t => { $('say').textContent = t; };
-function endVoice(t) { document.body.classList.remove('live'); $('mic').setAttribute('aria-label', 'Speak a verse'); rec = null; if (t) { say(t); document.body.classList.remove('busy'); } }
+function endVoice(t) { document.body.classList.remove('live'); $('mic').setAttribute('aria-label', 'Speak a verse'); $('speak').lastChild.textContent = 'Speak a verse'; rec = null; if (t) { say(t); document.body.classList.remove('busy'); } }
 $('mic').onclick = () => {
   if (rec) { stopping = true; rec.stop(); return; }
-  if (!Rec) { say('This browser cannot listen. ' + HOW); document.body.classList.remove('busy'); $('q').focus(); return; }
+  if (!Rec) { say('This browser cannot listen. ' + HOW); toast('Voice is not available here'); document.body.classList.remove('busy'); $('q').focus(); return; }
   const lang = V(store.set[0]).lang, android = /Android/i.test(navigator.userAgent);
   const base = VOICE[lang] || lang, mine = navigator.languages?.find(l => l.split('-')[0] === base.split('-')[0] && l.includes('-'));
   const r = rec = new Rec(); let text = '', failed = '';
@@ -153,13 +153,14 @@ $('mic').onclick = () => {
   r.onend = () => {
     if (rec !== r) return;
     const why = {'not-allowed': 'Voice is not allowed here. ' + HOW, 'service-not-allowed': 'Voice is not available in this app. ' + HOW, 'audio-capture': 'No microphone was found.', network: 'Voice needs an internet connection.', 'language-not-supported': `Your browser cannot listen in ${V(store.set[0]).langName}. ` + HOW}[failed];
-    endVoice(text ? '' : why || 'I did not catch that. Tap the window and try again.');
-    if (text) { say('Tap the window to speak again.'); $('q').value = text; ask(); }
+    endVoice(text ? '' : why || 'I did not catch that. Tap Speak a verse and try again.');
+    if (text) { say('Tap Speak a verse to try again.'); $('q').value = text; ask(); }
   };
   try { r.start(); } catch { endVoice('Voice could not start. ' + HOW); return; }
-  document.body.classList.add('live'); $('mic').setAttribute('aria-label', 'Stop listening');
+  document.body.classList.add('live'); $('mic').setAttribute('aria-label', 'Stop listening'); $('speak').lastChild.textContent = 'Stop and search';
   say(`Listening in ${V(store.set[0]).langName}. Tap again when you finish.`);
 };
+$('speak').onclick = () => $('mic').click();
 addEventListener('visibilitychange', () => { if (document.hidden && rec) rec.stop(); });
 
 /* ---- read ---- */
