@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verse finder</title>
+<meta name="claude:search" content="A phone-friendly Bible app that recognises a verse from a few words, a half-remembered phrase or speech. Speak or type, see the matching passages, read the chapter, compare translations and save verses. It holds 129 public domain and openly licensed Bible versions in 51 languages. Blue header with a stained-glass rose window around the microphone button. Also called a Bible search, scripture finder or verse identifier.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Find any Bible verse from a few words, a phrase or your voice. 129 open Bible versions in 51 languages.">
+<meta name="theme-color" content="#173a9e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <section id="v-find">
+    <header class="hero">
+      <div class="window"><svg id="rose" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+        <button id="mic" type="button" aria-label="Speak a verse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <h1>Find the verse</h1>
+      <p id="say" role="status">Tap the window and say what you remember, or type it.</p>
+      <form id="ask" role="search">
+        <label class="sr" for="q">Words, a phrase or a reference</label>
+        <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Words, a phrase or John 3:16">
+        <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+      </form>
+      <button id="scope" type="button"></button>
+    </header>
+    <div class="page">
+      <div id="tools" hidden>
+        <div class="seg" role="group" aria-label="Part of the Bible"><button type="button" data-part="all" aria-pressed="true">Whole Bible</button><button type="button" data-part="ot" aria-pressed="false">Old Testament</button><button type="button" data-part="nt" aria-pressed="false">New Testament</button></div>
+        <button id="clear" type="button" class="link">Clear</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="results"></div>
+      <div id="start"></div>
+    </div>
+  </section>
+
+  <section id="v-read" hidden>
+    <header class="bar"><button id="pickBook" type="button"></button><button id="pickVer" type="button"></button><button id="size" type="button" aria-label="Text size">Aa</button></header>
+    <article class="page" id="chapter"></article>
+    <nav class="turn" aria-label="Chapters"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></nav>
+  </section>
+
+  <section id="v-saved" hidden>
+    <header class="bar"><h1>Saved verses</h1></header>
+    <div class="page" id="saved"></div>
+  </section>
+
+  <section id="v-versions" hidden>
+    <header class="bar"><h1>Versions</h1></header>
+    <div class="page">
+      <p id="vnote"></p>
+      <label class="sr" for="vq">Filter versions by language or name</label>
+      <input id="vq" type="search" autocomplete="off" placeholder="Language or name">
+      <div id="vlist"></div>
+      <details><summary>About these texts</summary>
+        <p>Every version here is listed by its source as public domain or under an open licence. The files come from two community collections: <a href="https://github.com/seven1m/open-bibles">open-bibles</a> and <a href="https://github.com/scrollmapper/bible_databases">bible_databases</a>. Modern translations such as the NIV, ESV and NLT are under copyright, so they are not included. You can still search with their wording, and the closest open version is shown.</p>
+        <p>The text was converted to a plain layout: footnotes, headings and markup were left out, and the wording was not changed. The CC BY and CC BY-SA texts remain under those licences. Their owners have not endorsed this app.</p>
+        <p><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>, <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL</a></p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<nav id="tabs" aria-label="Main">
+  <a href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Find</a>
+  <a href="#read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5Zm0 0V20"/></svg>Read</a>
+  <a href="#saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.5l-5.5 4Z"/></svg>Saved</a>
+  <a href="#versions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15M9.5 4.5v15M14 5l4.5 14.5"/></svg>Versions</a>
+</nav>
+
+<dialog id="sheet" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="sheetBody"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
