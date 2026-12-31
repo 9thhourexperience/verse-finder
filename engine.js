@@ -275,4 +275,26 @@ function parseRef(input) {
   return {b, c: c || 1, v, v2, whole: c === undefined};
 }
 
-if (typeof module !== 'undefined') module.exports = {Version, merge, parseRef, ask, words, BOOKS, addNames, keyOf};
+/* The last full reference inside running speech: "turn with me to first John four four, it says..."
+   Only whole book names count, and a verse number is required, so ordinary talk does not set it off. */
+const SPOKEN = /^(?:\d[\d:.\-]*|chapters?|verses?|and|to|through|hundred|a)$/;
+function heard(text) {
+  const full = new Set([...BOOKS.map(plain), ...[...NAMES.keys()].filter(n => !(n in ABBR)), 'psalm', 'revelations', 'song of songs']);
+  const t = plain(text).replace(/[–—]/g, '-').replace(/[^\p{L}\p{M}\p{N}:\-]+/gu, ' ').trim().split(' ');
+  const nth = {first: '1', '1st': '1', one: '1', second: '2', '2nd': '2', two: '2', third: '3', '3rd': '3', three: '3'};
+  let found = null;
+  for (let i = 0; i < t.length; i++) for (let n = 4; n; n--) {
+    if (i + n >= t.length) continue;
+    const name = [nth[t[i]] || t[i], ...t.slice(i + 1, i + n)].join(' ');
+    if (!full.has(name)) continue;
+    let j = i + n;
+    while (j < t.length && (SPOKEN.test(t[j]) || NUM[t[j]] || TENS[t[j]])) j++;
+    while (j > i + n && !(/^\d/.test(t[j - 1]) || NUM[t[j - 1]] || TENS[t[j - 1]] || t[j - 1] === 'hundred')) j--;
+    const r = j > i + n && parseRef(name + ' ' + t.slice(i + n, j).join(' '));
+    if (r && r.v) found = {...r, after: t.slice(j).join(' ')};
+    i = j - 1; break;
+  }
+  return found;
+}
+
+if (typeof module !== 'undefined') module.exports = {heard, Version, merge, parseRef, ask, words, BOOKS, addNames, keyOf};

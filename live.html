@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live verses – Verse finder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Put Bible verses on a live stream with OBS.">
+<meta name="theme-color" content="#173a9e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header class="bar"><h1>Live verses</h1><span id="link" role="status">OBS not connected</span><a href="./">Back to the app</a></header>
+<main id="desk">
+  <div id="work">
+    <section id="air" aria-label="On stream">
+      <h2 id="airTitle">Nothing on stream</h2>
+      <p id="airText"></p>
+      <div class="row"><button id="prev" type="button" disabled>Previous verse</button><button id="next" type="button" disabled>Next verse</button><button id="hide" type="button" disabled>Hide</button></div>
+    </section>
+
+    <section>
+      <button id="listen" type="button" aria-pressed="false">Start listening</button>
+      <p id="heard" role="status">Listens while you speak and finds the verses you mention or quote.</p>
+      <label class="tick"><input id="auto" type="checkbox"><span>Put verses on stream by itself when it is sure</span></label>
+    </section>
+
+    <form id="ask" role="search"><label class="sr" for="q">Words, a phrase or a reference</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Words, a phrase or John 3:16"><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form>
+    <p id="status" role="status"></p>
+    <h2 id="listTitle" hidden></h2>
+    <div id="list"></div>
+  </div>
+
+  <aside>
+    <div id="phone"><iframe id="preview" src="overlay.html?preview" title="Preview of the stream overlay"></iframe><span class="zone top">TikTok’s top bar</span><span class="zone low">Chat, gifts and buttons</span></div>
+    <p class="note">Shaded areas are roughly where TikTok puts its own controls. Check on your phone during a test.</p>
+
+    <h2>Look</h2>
+    <div class="fields">
+      <label>Version<select id="ver"></select></label>
+      <label>Style<select id="look"><option value="blue">Blue card</option><option value="white">White card</option><option value="plain">Words only</option></select></label>
+      <label>Position<select id="place"><option value="top">Top</option><option value="middle">Middle</option><option value="low">Just above the chat</option></select></label>
+      <label>Text size<select id="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+      <label>Stays on for<select id="secs"><option value="0">Until I hide it</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></label>
+    </div>
+
+    <h2>Connect to OBS</h2>
+    <ol>
+      <li>In OBS, open <b>Tools → WebSocket Server Settings</b>. Tick <b>Enable WebSocket server</b>, then choose <b>Show Connect Info</b> and copy the password.</li>
+      <li>Paste it here and connect. If Chrome asks to reach devices or apps on this computer, allow it.</li>
+      <li>Choose <b>Add overlay to OBS</b>. It goes into the scene you have open.</li>
+    </ol>
+    <form id="obs" class="fields">
+      <label>Password<input id="pass" type="password" autocomplete="off"></label>
+      <label>Port<input id="port" inputmode="numeric" value="4455"></label>
+      <button id="connect" type="submit" class="wide">Connect</button>
+    </form>
+    <button id="add" type="button" class="wide" disabled>Add overlay to OBS</button>
+    <p id="obsNote" role="status" class="note">The password is kept in this browser only.</p>
+    <details><summary>Set it up by hand, or without OBS</summary>
+      <p>In OBS, add a <b>Browser</b> source with this address, 1080 wide and 1920 high. You still need to connect above.</p>
+      <p><button id="copyUrl" type="button" class="link">Copy overlay address</button></p>
+      <p>For another streaming app: <a href="overlay.html?bg=green" target="verse-overlay" id="pop">open the overlay in a green window</a>, capture that window, and remove the green with the app’s chroma key.</p>
+    </details>
+  </aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="live.js"></script>
+</body>
+</html>

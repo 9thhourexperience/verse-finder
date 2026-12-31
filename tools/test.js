@@ -14,6 +14,12 @@ function group(ids, cases, opt) {
   }
   console.log(`   ${ids}: index ${ti | 0} ms, slowest search ${worst | 0} ms`);
 }
+for (const [q, want] of [
+  ['turn with me to John 3:16 for God so loved the world', '43 3 16'], ['first john four four says greater is he', '62 4 4'],
+  ['open to romans chapter eight verse twenty eight and we know', '45 8 28'], ['in Psalm 119 verse 105', '19 119 105'],
+  ['1 Corinthians 13:4-7', '46 13 4 7'], ['john 3:16 and then romans 5:8 but god', '45 5 8'], ['philippians four verses six to seven', '50 4 6 7'],
+  ['I am 5 30 minutes late', ''], ['mark said there were two of them', ''], ['we are in john chapter three', ''], ['i have a job for one or two people', ''],
+]) { const r = E.heard(q), got = r ? [r.b, r.c, r.v, r.v2].filter(Boolean).join(' ') : ''; ok(got === want, `heard: ${q} -> ${got || 'nothing'}`); }
 group(['KJV', 'WEB', 'BSB'], [
   ['For God so loved the world', 'John 3:16'],
   ['the lord is my shepherd i shall not want', 'Psalms 23:1'],

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verse overlay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<style>
+/* --u is one pixel of a 1080 x 1920 canvas, so every size below reads as canvas pixels */
+:root{--u:calc(min(100vw,56.25vh) / 1080);--fs:56}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+#box{position:absolute;left:50%;width:calc(920 * var(--u));box-sizing:border-box;padding:calc(44 * var(--u)) calc(50 * var(--u)) calc(38 * var(--u));border-radius:calc(34 * var(--u));transform:translate(-50%,var(--y,0));opacity:0;transition:opacity .35s}
+#box.on{opacity:1}
+[data-place=top]{top:15%}
+[data-place=middle]{top:37%;--y:-50%}
+[data-place=low]{bottom:40%}
+#text{margin:0;font:400 calc(var(--fs) * var(--u))/1.34 "Gentium Book Plus","Noto Serif",Georgia,serif;text-wrap:pretty;overflow-wrap:break-word}
+#ref{margin:calc(22 * var(--u)) 0 0;font:700 calc(38 * var(--u))/1.2 Figtree,system-ui,sans-serif}
+#ref small{font-size:.76em;font-weight:600;margin-inline-start:.5em;opacity:.8}
+[data-look=blue]{background:#173a9ef2;color:#fff}[data-look=blue] #ref{color:#ffd166}
+[data-look=white]{background:#fffffff5;color:#12152a}[data-look=white] #ref{color:#c2182f}
+[data-look=plain]{color:#fff;text-align:center;text-shadow:0 0 calc(6 * var(--u)) #000,0 calc(3 * var(--u)) calc(16 * var(--u)) #000}[data-look=plain] #text{font-weight:700}
+</style>
+</head>
+<body>
+<div id="box" data-place="middle" data-look="blue" aria-live="polite"><p id="text"></p><p id="ref"></p></div>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id), box = $('box'), SIZE = {small: 46, medium: 56, large: 68};
+const bg = new URLSearchParams(location.search).get('bg');
+if (bg === 'green') document.documentElement.style.background = '#00ff00';
+let last = null, swap, gone;
+function fit(size) {                       // long passages get smaller type, never cut off
+  let s = SIZE[size] || SIZE.medium;
+  const set = () => document.documentElement.style.setProperty('--fs', s);
+  for (set(); s > 22 && box.offsetHeight > innerHeight * .44; set()) s -= 2;
+}
+function draw(d) {
+  box.dataset.look = d.look; box.dataset.place = d.place;
+  $('text').textContent = d.text; $('text').lang = d.lang || 'en'; $('text').dir = d.rtl ? 'rtl' : 'ltr';
+  const v = document.createElement('small'); v.textContent = d.version || '';
+  $('ref').replaceChildren(d.ref, v); $('ref').dir = $('text').dir;
+  fit(d.size);
+}
+function take(d) {
+  if (!d) return;
+  clearTimeout(swap); clearTimeout(gone);
+  if (!d.text) { box.classList.remove('on'); last = null; return; }
+  const fresh = !last || last.text !== d.text || last.ref !== d.ref, wait = last && fresh ? 350 : 0;
+  last = d;
+  if (wait) box.classList.remove('on');
+  swap = setTimeout(() => { draw(d); box.classList.add('on'); }, wait);
+  if (d.secs) gone = setTimeout(() => take({}), d.secs * 1000 + wait);
+}
+addEventListener('versefinder', e => take(e.detail));                  // from OBS
+try { const c = new BroadcastChannel('versefinder'); c.onmessage = e => take(e.data); c.postMessage('hello'); } catch {}   // from a control page in this browser
+addEventListener('resize', () => { if (last) fit(last.size); });
+document.fonts?.ready.then(() => { if (last) fit(last.size); });
+}
+</script>
+</body>
+</html>

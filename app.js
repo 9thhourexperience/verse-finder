@@ -121,6 +121,7 @@ function start() {
   box.push(day);
   if (store.recent.length) box.push(el('h2', {textContent: 'Your recent searches'}), rows(store.recent.map(q => [q])));
   if (V(store.set[0]).lang === 'en') box.push(el('h2', {textContent: 'Ways to ask'}), rows(TRY));
+  box.push(el('h2', {textContent: 'Going live?'}), el('p', {}, el('a', {href: 'live.html', className: 'link', textContent: 'Show verses on your stream with OBS'})));
   $('start').replaceChildren(...box);
   const d = new Date(), [b, c, v] = DAILY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % DAILY.length], ver = store.read;
   call('chapter', {m: V(ver), b, c}).then(r => { const x = r.rows?.find(x => x[0] === v); if (x) { const k = (b * 1e3 + c) * 1e3 + v; day.replaceChildren(el('h2', {textContent: "Today's verse"}), card({key: k, end: k, ver, text: x[1]})); day.style.marginBottom = '26px'; } }).catch(() => {});
